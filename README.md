@@ -41,15 +41,16 @@ Times are approximate; no GPU is needed.
 
 ## Data
 
-| Data | Source |
-|---|---|
-| FTSE 100, DAX, CAC 40, SMI, S&P 500, Nikkei 225 | Yahoo Finance, via `yfinance` |
-| Exchange rates (`DEXUSUK`, `DEXUSEU`, `DEXJPUS`, `DEXSZUS`) | FRED |
-| VIX (`VIXCLS`) | FRED (originally Cboe) |
+| Data | Source | Terms |
+|---|---|---|
+| FTSE 100, DAX, CAC 40, SMI, S&P 500, Nikkei 225 (daily, 2015–2021) | Yahoo Finance, via `yfinance` | Subject to Yahoo's terms of use; intended for personal use |
+| VIX (`VIXCLS`) | Cboe, retrieved from FRED | Copyright Cboe, reprinted by FRED with permission |
+| Exchange rates (`DEXUSUK`, `DEXUSEU`, `DEXJPUS`, `DEXSZUS`) | Board of Governors of the Federal Reserve System (H.10), retrieved from FRED | Citation requested |
 
-**Licence:** [to complete after checking the terms of each source]. The data files
-are not included in the repository; notebook 00 downloads them. A later download
-may differ slightly if a provider revises its history.
+**Licence statement.** Because of these terms, no raw or processed data files are
+included in this repository. Notebook `00_data_collection` downloads the data and
+`01_data_preparation` rebuilds the datasets. A later download may differ slightly
+if a provider revises its history.
 
 ## Use of AI tools
 
