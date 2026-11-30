@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+.DS_Store
+.vscode/
+
+# Data is not published until the licences have been checked (see README).
+# Remove these two lines if redistribution is allowed.
+data/raw/
+data/processed/
