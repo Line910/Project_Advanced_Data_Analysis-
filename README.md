@@ -8,12 +8,11 @@ magnitude, persistence and international transmission?
 
 ## How to run
 
-Tested with Python 3.14.0 on macOS.
-
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
+Tested with Python 3.14.6 on macOS.
 ```
 
 Run the notebooks in order, each in a fresh kernel.
@@ -41,16 +40,28 @@ Times are approximate; no GPU is needed.
 
 ## Data
 
-| Data | Source | Terms |
-|---|---|---|
-| FTSE 100, DAX, CAC 40, SMI, S&P 500, Nikkei 225 (daily, 2015–2021) | Yahoo Finance, via `yfinance` | Subject to Yahoo's terms of use; intended for personal use |
-| VIX (`VIXCLS`) | Cboe, retrieved from FRED | Copyright Cboe, reprinted by FRED with permission |
-| Exchange rates (`DEXUSUK`, `DEXUSEU`, `DEXJPUS`, `DEXSZUS`) | Board of Governors of the Federal Reserve System (H.10), retrieved from FRED | Citation requested |
+| Data | Source |
+|---|---|
+| FTSE 100, DAX, CAC 40, SMI, S&P 500, Nikkei 225 | Yahoo Finance, via `yfinance` |
+| Exchange rates (`DEXUSUK`, `DEXUSEU`, `DEXJPUS`, `DEXSZUS`) | FRED |
+| VIX (`VIXCLS`) | FRED (originally Cboe) |
 
-**Licence statement.** Because of these terms, no raw or processed data files are
-included in this repository. Notebook `00_data_collection` downloads the data and
-`01_data_preparation` rebuilds the datasets. A later download may differ slightly
-if a provider revises its history.
+## Licence:
+ The data files are **not included** in this repository because the providers' terms do not allow redistribution. Running `00_data_collection.ipynb` downloads them into `data/raw/` (internet connection required).
+
+- **Equity indices** (Yahoo Finance, via `yfinance`): Yahoo's terms of use apply;
+  the data are for personal, non-commercial use and are not redistributed here.
+  `yfinance` is an independent open-source library (Apache 2.0) not affiliated
+  with Yahoo.
+- **VIX** (`VIXCLS`): © Chicago Board Options Exchange, Inc., reprinted on FRED
+  with permission. Retrieved from FRED, Federal Reserve Bank of St. Louis,
+  https://fred.stlouisfed.org/series/VIXCLS.
+- **Exchange rates** (`DEXUSUK`, `DEXUSEU`, `DEXJPUS`, `DEXSZUS`): Board of
+  Governors of the Federal Reserve System (US), H.10 Foreign Exchange Rates,
+  retrieved from FRED, Federal Reserve Bank of St. Louis,
+  https://fred.stlouisfed.org/.
+
+Data were downloaded on [14.12.2026] for the period 1 January 2015 – 31 December 2021. A later download may differ slightly if a provider revises its history; the results in `results/` are those reported in the paper 
 
 ## Use of AI tools
 
