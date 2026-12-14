@@ -1,7 +1,7 @@
-"""Preparation des donnees (code genere avec Claude, a declarer dans le rapport).
+"""Data preparation (code generated with Claude, to be declared in the report).
 
-Chaque ligne = un jour de cotation t du FTSE. La prevision est faite apres la
-cloture de Londres le jour t ; la cible couvre les jours t+1 a t+5.
+Each row = one FTSE trading day t. The forecast is made after the
+London close on day t; the target covers days t+1 to t+5.
 """
 import numpy as np
 import pandas as pd
@@ -16,7 +16,7 @@ MARKETS = {"^GDAXI": ("DAX", True), "^FCHI": ("CAC40", True),
 
 
 def align(series, dates, same_day):
-    """Derniere valeur disponible d'une serie pour chaque date du FTSE."""
+    """Latest available value of a series for each FTSE date."""
     left = pd.DataFrame({"date": dates.astype("datetime64[ns]")})
     right = series.dropna().sort_index().rename("value").to_frame()
     right["date"] = right.index.astype("datetime64[ns]")
@@ -26,7 +26,7 @@ def align(series, dates, same_day):
 
 
 def pct(series):
-    """Variation en % calculee sur le calendrier propre de la serie."""
+    """Variation in % calculated on the series' own calendar."""
     return series.dropna().pct_change() * 100
 
 
@@ -35,7 +35,7 @@ def rms(returns, window):
 
 
 def build_datasets(markets, fx, vix):
-    """markets : yfinance ; fx : taux indexes par date ; vix : Series indexee par date."""
+    """markets: yfinance data; fx: rates indexed by date; vix: Series indexed by date"""
     close = markets["Close"]
     r = pct(close["^FTSE"])
     dates = r.index
@@ -54,7 +54,7 @@ def build_datasets(markets, fx, vix):
         suffix = "t" if same_day else "t_1"
         intl[f"{name}_return_{suffix}"] = align(pct(close[ticker]), dates, same_day)
 
-    # Taux FRED releves a midi a New York, donc apres la cloture de Londres
+    # FRED rates are recorded at noon in New York, i.e. after the London close
     names = {"USD_JPY": "JPY_per_USD", "USD_CHF": "CHF_per_USD"}
     for column in fx.columns:
         intl[f"{names.get(column, column)}_change_t_1"] = align(
@@ -63,7 +63,7 @@ def build_datasets(markets, fx, vix):
     intl["VIX_lag1"] = align(vix, dates, False)
     intl["VIX_change_lag1"] = align(pct(vix), dates, False)
 
-    # Cible : RMS des 5 rendements FTSE suivants
+    # Target: RMS of the next 5 FTSE returns
     target = rms(r, 5).shift(-5).rename(TARGET)
 
     full = intl.join(har).join(target).dropna()

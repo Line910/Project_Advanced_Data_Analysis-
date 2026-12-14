@@ -1,12 +1,12 @@
-"""Reseau de neurones en walk-forward (code genere avec Claude, a declarer).
+"""Walk-forward neural network (code generated with Claude, to be declared).
 
-Meme protocole que evaluation.py et memes variables que la Random Forest :
-- un reseau a une couche cachee de 8 neurones (tanh), variables standardisees
-  sur le passe uniquement ;
-- penalisation (alpha) choisie chaque mois par validation chronologique
-  sur les donnees d'entrainement ;
-- moyenne de 10 initialisations pour limiter l'effet du hasard.
-Ces choix sont fixes a l'avance : ne pas les modifier apres avoir vu le test.
+Same protocol as evaluation.py and same variables as the Random Forest:
+- a network with one hidden layer of 8 neurons (tanh), variables standardised
+  on past data only;
+- penalty (alpha) chosen each month by chronological validation
+  on the training data;
+- average over 10 initialisations to limit the effect of randomness.
+These choices are fixed in advance: do not change them after seeing the test results.
 """
 import warnings
 
@@ -77,7 +77,7 @@ def walk_forward_nn(uk, intl, har, first_forecast=FIRST_FORECAST, verbose=True):
 
 
 def compare(predictions, block=10, repetitions=5000, seed=42):
-    """Gain en %, intervalle bootstrap et test de Diebold-Mariano."""
+    """Gain in %, bootstrap interval and Diebold-Mariano test."""
     rng = np.random.default_rng(seed)
     rows = []
     for period, mask in period_masks(predictions.index).items():

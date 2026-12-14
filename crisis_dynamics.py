@@ -1,9 +1,9 @@
-"""Ampleur et persistance des deux crises (code genere avec Claude, a declarer).
+""""Magnitude and persistence of the two crises (code generated with Claude, to be declared).
 
-Volatilite = RMS des rendements des 5 derniers jours (t-4 a t), chaque marche
-sur son propre calendrier. Definitions reprises de l'analyse initiale :
-niveau normal = mediane des 60 jours avant la crise ; retour a la normale =
-moyenne mobile sur 5 jours sous 125 % de ce niveau, plusieurs jours de suite.
+Volatility = RMS of the returns over the last 5 days (t-4 to t), each market
+on its own trading calendar. Definitions taken from the initial analysis:
+normal level = median over the 60 days before the crisis; return to normal =
+5-day moving average below 125% of that level for several consecutive days.
 """
 import numpy as np
 import pandas as pd
@@ -15,7 +15,7 @@ NAMES = TICKERS
 
 
 def load_prices():
-    """Cours de cloture bruts : six indices et GBP/USD."""
+    """Raw closing prices: six indices and GBP/USD."""
     markets = load_markets()
     prices = {name: markets["Close"][ticker].dropna()
               for ticker, name in NAMES.items()}
@@ -29,12 +29,13 @@ def volatility(price):
 
 
 def days_to_recovery(vol, peak_date, threshold, run):
-    """Jours de cotation entre le pic et la fin de `run` jours calmes de suite."""
+    """Days to recovery: days between the peak and the end of `run` consecutive calm days."""
     smooth = vol[vol.index > peak_date].rolling(5).mean()
     calm = (smooth < threshold).astype(int).rolling(run).sum() == run
     if not calm.any():
-        return np.nan  # pas de retour avant la fin des donnees
-    return int(np.argmax(calm.to_numpy())) + 1
+        return np.nan  
+        # argmax = dernier jour de la premiere periode calme ; on recule au premier jour
+    return int(np.argmax(calm.to_numpy())) - run + 2
 
 
 def crisis_measures(price, start, end, baseline_days=60, level=1.25):
@@ -66,7 +67,7 @@ def crisis_table(prices):
 
 
 def sensitivity_table(prices):
-    """Les conclusions dependent-elles du seuil et de la periode de reference ?"""
+    """Do the conclusions depend on the threshold and the reference period ?"""
     rows = []
     for baseline_days in (60, 120):
         for level in (1.10, 1.25, 1.50):

@@ -1,10 +1,10 @@
-"""Validation walk-forward (code genere avec Claude, a declarer dans le rapport).
+"""Walk-forward validation (code generated with Claude, to be declared in the report).
 
-Regles :
-- modeles reestimes au premier jour de chaque mois, uniquement sur le passe ;
-- cinq lignes retirees entre l'entrainement et le mois predit (cible sur 5 jours) ;
-- cible et volatilites en logarithme, predictions ramenees en % ;
-- meme procedure pour les modeles UK et internationaux.
+Rules:
+- models re-estimated on the first day of each month, using past data only;
+- five rows dropped between the training set and the forecast month (5-day target);
+- target and volatilities in logarithms, forecasts converted back to %;
+- same procedure for the UK and international models.
 """
 import numpy as np
 import pandas as pd
@@ -35,16 +35,16 @@ def load_data(folder="data/processed"):
     uk = read("data_uk_common.csv")
     intl = read("data_international_common.csv")
     har = read("har_features.csv")
-    assert uk.index.equals(intl.index), "Relancer le notebook 01"
-    assert uk.index.isin(har.index).all(), "Relancer le notebook 01"
+    assert uk.index.equals(intl.index), "Re-run notebook 01"
+    assert uk.index.isin(har.index).all(), "Re-run notebook 01"
     return uk, intl, har.loc[uk.index]
 
 
 def build_features(uk, intl, har):
-    """Les modeles internationaux = memes variables UK + variables etrangeres."""
+    """International models = same UK variables + foreign variables."""
     har_log = safe_log(har[HAR_COLUMNS])
     foreign = intl.drop(columns=list(uk.columns))
-    # modele lineaire : c'est l'ampleur des mouvements qui annonce la volatilite
+    # linear model: it is the size of the moves that predicts volatility
     linear = pd.DataFrame(index=uk.index)
     for column in foreign.columns:
         if column == "VIX_lag1":
@@ -63,7 +63,7 @@ def build_features(uk, intl, har):
 
 
 def fit_predict(name, X_train, y_train, X_test):
-    """y_train est en log. Retourne des predictions en % (correction de Duan)."""
+    """y_train is in log. Returns predictions in % (Duan's correction)."""
     if name.startswith("Random Forest"):
         model = RandomForestRegressor(n_estimators=300, min_samples_leaf=10,
                                       max_features=0.7, oob_score=True,
@@ -73,7 +73,7 @@ def fit_predict(name, X_train, y_train, X_test):
     else:
         if name == "HAR (UK)":
             model = LinearRegression()
-        else:  # beaucoup de variables : penalisation choisie sur le passe
+        else:  # many variables: penalty chosen on past data
             model = GridSearchCV(
                 make_pipeline(StandardScaler(), Ridge()),
                 {"ridge__alpha": np.logspace(-2, 3, 11)},
@@ -97,7 +97,7 @@ def walk_forward(uk, intl, har, first_forecast=FIRST_FORECAST, verbose=True):
     months = test_dates.to_period("M")
     for month in months.unique():
         block = test_dates[months == month]
-        end = dates.get_loc(block[0]) - HORIZON  # purge de 5 lignes
+        end = dates.get_loc(block[0]) - HORIZON # 5-row purge
         y_train = y.iloc[:end]
         predictions.loc[block, "Training mean"] = y_train.mean()
         for name, X in features.items():
@@ -141,7 +141,7 @@ def evaluate(predictions):
 
 
 def international_gain(results):
-    """Baisse de l'erreur (%) grace aux variables etrangeres. Positif = mieux."""
+    """Decrease in error (%) due to foreign variables. Positive = better."""
     pairs = {"HAR": ("HAR (UK)", "HAR + international"),
              "Random Forest": ("Random Forest (UK)",
                                "Random Forest + international")}
