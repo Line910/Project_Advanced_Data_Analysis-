@@ -1,0 +1,26 @@
+\begin{tabular}{lrrrr}
+\toprule
+Model & All & Brexit & COVID-19 & Outside crises \\
+ & ($n=1409$) & ($n=71$) & ($n=90$) & ($n=1248$) \\
+\midrule
+\multicolumn{5}{l}{\emph{QLIKE}} \\
+Training mean & 1.041 & 0.639 & 9.088 & 0.483 \\
+Persistence & 0.979 & 0.719 & 0.872 & 1.002 \\
+HAR (UK) & 0.532 & 0.472 & 1.613 & 0.458 \\
+HAR + international & 0.441 & 0.441 & 0.928 & 0.406 \\
+Random Forest (UK) & 0.563 & 0.466 & 1.703 & 0.487 \\
+Random Forest + international & 0.490 & 0.426 & 1.445 & 0.424 \\
+Neural net (UK) & 0.498 & 0.445 & 1.152 & 0.454 \\
+Neural net + international & \textbf{0.425} & \textbf{0.374} & \textbf{0.764} & \textbf{0.404} \\
+\midrule
+\multicolumn{5}{l}{\emph{RMSE}} \\
+Training mean & 0.643 & 0.541 & 2.030 & 0.391 \\
+Persistence & 0.542 & 0.527 & 1.359 & 0.427 \\
+HAR (UK) & 0.516 & 0.467 & 1.490 & 0.358 \\
+HAR + international & \textbf{0.473} & 0.435 & \textbf{1.259} & \textbf{0.357} \\
+Random Forest (UK) & 0.541 & 0.453 & 1.566 & 0.376 \\
+Random Forest + international & 0.557 & 0.409 & 1.671 & 0.373 \\
+Neural net (UK) & 0.498 & 0.434 & 1.402 & 0.358 \\
+Neural net + international & 0.499 & \textbf{0.381} & 1.404 & 0.362 \\
+\bottomrule
+\end{tabular}
