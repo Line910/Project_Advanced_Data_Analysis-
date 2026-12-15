@@ -8,6 +8,8 @@ magnitude, persistence and international transmission?
 
 ## How to run
 
+Tested on macOS (Python 3.14.6) and on the course's Nuvolos workspace (Python 3.12); both give identical results. 
+
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
