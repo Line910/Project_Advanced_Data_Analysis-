@@ -12,7 +12,6 @@ magnitude, persistence and international transmission?
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
-Tested with Python 3.14.6 on macOS.
 ```
 
 Run the notebooks in order, each in a freshly started kernel. Notebook 00 needs

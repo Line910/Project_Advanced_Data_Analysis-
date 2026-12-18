@@ -1,9 +1,9 @@
-"""Significance tests (code generated with Claude, to be declared in the report).
+"""Tests de significativite (code genere avec Claude, a declarer dans le rapport).
 
-Convention: positive gain = the "challenger" does better than the benchmark.
-- Diebold-Mariano: 4 autocovariances (the 5-day targets overlap)
-  and the small-sample correction of Harvey, Leybourne and Newbold (1997).
-- Moving block bootstrap: 95% interval for the gain in %.
+Convention : gain positif = le "challenger" fait mieux que la reference.
+- Diebold-Mariano : 4 autocovariances (les cibles sur 5 jours se chevauchent)
+  et correction petit echantillon de Harvey, Leybourne et Newbold (1997).
+- Bootstrap par blocs mobiles : intervalle a 95 % pour le gain en %.
 """
 import numpy as np
 import pandas as pd
@@ -23,7 +23,7 @@ LOSSES = {"RMSE": lambda a, f: (a - f) ** 2, "QLIKE": qlike_loss}
 
 
 def gain_percent(base_loss, new_loss, metric):
-    """Decrease in loss in %, based on daily losses."""
+    """Baisse de l'erreur en %, a partir des pertes jour par jour."""
     base, new = base_loss.mean(axis=-1), new_loss.mean(axis=-1)
     if metric == "RMSE":
         base, new = np.sqrt(base), np.sqrt(new)
@@ -31,7 +31,7 @@ def gain_percent(base_loss, new_loss, metric):
 
 
 def diebold_mariano(base_loss, new_loss):
-    """Two-sided p-value for H0: same mean loss (5-day horizon)."""
+    """p-value bilaterale de H0 : meme perte moyenne (horizon de 5 jours)."""
     d = np.asarray(base_loss - new_loss, dtype=float)
     n, h = len(d), HORIZON
     u = d - d.mean()
@@ -82,7 +82,7 @@ def significance_table(predictions, block=10, repetitions=5000, seed=42):
 
 
 def crisis_difference(predictions, block=10, repetitions=5000, seed=42):
-    """Gain during Brexit minus gain during COVID (points of %)."""
+    """Gain pendant le Brexit moins gain pendant le COVID (points de %)."""
     rng = np.random.default_rng(seed)
     masks = period_masks(predictions.index)
     rows = []
