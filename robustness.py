@@ -1,7 +1,7 @@
-"""Robustesse des previsions (code genere avec Claude, a declarer).
+"""Forecast robustness (code generated with Claude, to be declared).
 
-Chaque test change UN choix a la fois ; tous les resultats sont rapportes.
-Gain positif = le modele international fait mieux que le modele UK.
+Each test changes ONE choice at a time; all results are reported.
+Positive gain = the international model does better than the UK model.
 """
 import numpy as np
 import pandas as pd
@@ -30,7 +30,7 @@ def gains(predictions, pairs=PAIRS, mask=None):
 
 
 def run_models(y, features, window=None, first_forecast=FIRST_FORECAST):
-    """Walk-forward mensuel ; window = taille maximale de l'echantillon passe."""
+    """Monthly walk-forward; window = maximum size of the past sample"""
     dates = y.index
     test_dates = dates[dates >= first_forecast]
     predictions = pd.DataFrame({"actual": y.loc[test_dates]})
@@ -46,7 +46,7 @@ def run_models(y, features, window=None, first_forecast=FIRST_FORECAST):
 
 
 def variable_groups(uk, intl, har):
-    """Quel type d'information etrangere aide ? (modele lineaire)"""
+    """Which type of foreign information helps? (linear model)"""
     features = build_features(uk, intl, har)
     base, full = features["HAR (UK)"], features["HAR + international"]
     extra = [c for c in full.columns if c not in base.columns]
@@ -68,7 +68,7 @@ def variable_groups(uk, intl, har):
 
 
 def rolling_window(uk, intl, har):
-    """Entrainement sur les 500 derniers jours seulement."""
+    """Training on the last 500 days only."""
     features = build_features(uk, intl, har)
     predictions = run_models(uk[TARGET], features, window=ROLLING_ROWS)
     pairs = {k: PAIRS[k] for k in ("HAR", "Random Forest")}
@@ -77,7 +77,7 @@ def rolling_window(uk, intl, har):
 
 
 def weekly(predictions):
-    """Une prevision tous les 5 jours (cibles sans chevauchement)."""
+    """A forecast every 5 days (non-overlapping targets)."""
     table = pd.DataFrame({f"start day {k + 1}": gains(predictions.iloc[k::5])
                           for k in range(5)})
     table.insert(0, "all days", pd.Series(gains(predictions)))
@@ -85,7 +85,7 @@ def weekly(predictions):
 
 
 def crisis_dates(predictions):
-    """Memes previsions, autres dates de fin de crise."""
+    """Same forecasts, other crisis end dates"""
     ends = {"Brexit": ["2016-07-29", "2016-09-30", "2016-12-30"],
             "COVID-19": ["2020-04-30", "2020-06-30", "2020-12-31"]}
     out = {}
@@ -97,7 +97,7 @@ def crisis_dates(predictions):
 
 
 def wider_penalty(uk, intl, har, predictions):
-    """La penalisation choisie etait a la borne de la grille : on l'elargit."""
+    """The chosen penalty was at the boundary of the grid: we widen it."""
     original = neural.ALPHAS
     neural.ALPHAS = [10.0, 30.0, 100.0]
     try:

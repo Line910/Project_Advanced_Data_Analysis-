@@ -1,10 +1,10 @@
-"""Transmission entre les six marches : indice de Diebold et Yilmaz (2012).
+"""Transmission between the six markets: Diebold and Yilmaz (2012) index.
 
-Code genere avec Claude, a declarer dans le rapport.
-1. volatilite journaliere de Parkinson (plus haut / plus bas), en log ;
-2. VAR estime par moindres carres ;
-3. decomposition generalisee de la variance (Pesaran et Shin, 1998) : quelle
-   part de l'erreur de prevision d'un marche vient des chocs des autres ?
+Code generated with Claude, to be declared in the report.
+1. daily Parkinson volatility (high / low), in logs;
+2. VAR estimated by least squares;
+3. generalised variance decomposition (Pesaran and Shin, 1998): what
+   share of a market's forecast error comes from shocks to the others?
 """
 import numpy as np
 import pandas as pd
@@ -13,7 +13,7 @@ from crisis_dynamics import NAMES
 from data_io import load_markets
 from evaluation import CRISES
 
-PRE_DAYS = 100  # jours communs utilises comme reference avant chaque crise
+PRE_DAYS = 100  # days common used as reference before each crisis
 
 
 def load_log_volatility():
@@ -21,9 +21,9 @@ def load_log_volatility():
     columns = {}
     for ticker, name in NAMES.items():
         spread = np.log(markets["High"][ticker] / markets["Low"][ticker])
-        spread = spread[spread > 0]  # retire les manquants et un jour H = L
+        spread = spread[spread > 0]  # removes missing values and one day where High = Low
         columns[name] = np.log(spread ** 2 / (4 * np.log(2)))
-    return pd.DataFrame(columns).dropna()  # jours ou les six marches cotent
+    return pd.DataFrame(columns).dropna()  # days when all six markets are trading
 
 
 def regression_rows(values, lags):
@@ -34,7 +34,7 @@ def regression_rows(values, lags):
 
 
 def fevd_from_rows(y, X, lags, horizon):
-    """Matrice (receveur, emetteur) des parts de variance ; lignes = 1."""
+    """Matrix (receiver, sender) of variance shares ; rows = 1."""
     n = y.shape[1]
     coefficients = np.linalg.lstsq(X, y, rcond=None)[0]
     residuals = y - X @ coefficients
@@ -68,7 +68,7 @@ def periods(data):
 
 
 def summary(table):
-    """Total, et pour le FTSE : recu des autres, transmis aux autres."""
+    """Total, and for the FTSE: received from others, transmitted to others."""
     off = table.to_numpy() * (1 - np.eye(len(table)))
     i = table.columns.get_loc("FTSE 100")
     return {"total": off.sum() / len(table), "FTSE receives": off[i].sum(),
@@ -84,7 +84,7 @@ def period_table(data, lags=1, horizon=10):
 
 
 def bootstrap_totals(sample, rng, lags=1, horizon=10, repetitions=2000, block=5):
-    """Reechantillonne par blocs les lignes (y, passe) de la regression."""
+    """Bootstrap by blocks the rows (y, X) of the regression."""
     y, X = regression_rows(sample.to_numpy(), lags)
     n = len(y)
     totals = np.empty(repetitions)
@@ -96,7 +96,7 @@ def bootstrap_totals(sample, rng, lags=1, horizon=10, repetitions=2000, block=5)
 
 
 def uncertainty_table(data, seed=42):
-    """Intervalles a 95 % pour les changements de l'indice total (points)."""
+    """95% intervals for the changes in the total index (points)."""
     rng = np.random.default_rng(seed)
     samples = periods(data)
     point = {k: total_index(spillover(v).to_numpy() / 100) for k, v in samples.items()}
@@ -128,11 +128,11 @@ def rolling_total(data, window=100, lags=1, horizon=10):
 
 
 def robustness_table(data):
-    """Total par periode sous d'autres choix de modele."""
+    """Total by period under other model choices."""
     settings = {"baseline (1 lag, H=10)": (data, 1, 10),
                 "2 lags": (data, 2, 10),
                 "H=5": (data, 1, 5),
-                # amortit les differences d'heures d'ouverture
+                # smooths out differences in trading hours
                 "2-day average volatility, 2 lags": (data.rolling(2).mean().dropna(), 2, 10)}
     return pd.DataFrame({name: period_table(d, p, h)["total"]
                          for name, (d, p, h) in settings.items()}).T
